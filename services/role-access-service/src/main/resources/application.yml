@@ -1,0 +1,19 @@
+server:
+  port: ${PORT:8110}
+spring:
+  application:
+    name: role-access-service
+  main:
+    banner-mode: off
+  datasource:
+    url: ${QP_JDBC_URL:jdbc:h2:file:./data/role;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;AUTO_SERVER=TRUE}
+    username: ${QP_DB_USER:sa}
+    password: ${QP_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${QP_DB_POOL:3}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+qp:
+  service-name: role-access-service

@@ -1,0 +1,282 @@
+# QuickPay on Render: 12 Docker services + 1 Postgres (one schema per service) + 2 static sites.
+# Service URLs (QP_URL_*) live in the env group 'quickpay-shared' so each service can find the others.
+databases:
+  - name: quickpay-db
+    plan: free
+    region: frankfurt
+
+envVarGroups:
+  - name: quickpay-shared
+    envVars:
+      - key: QP_JWT_SECRET
+        generateValue: true
+      - key: QP_INTERNAL_TOKEN
+        generateValue: true
+      - key: QP_DEMO_OTP
+        value: "246810"
+      - key: QP_CARD_OTP
+        value: "123456"
+      - key: QP_DB_POOL
+        value: "2"
+      - key: QP_URL_GATEWAY
+        value: https://quickpay-gateway.onrender.com
+      - key: QP_URL_AUTH
+        value: https://quickpay-auth.onrender.com
+      - key: QP_URL_IDENTITY
+        value: https://quickpay-identity.onrender.com
+      - key: QP_URL_PAYMENT
+        value: https://quickpay-payment.onrender.com
+      - key: QP_URL_SETTLEMENT
+        value: https://quickpay-settlement.onrender.com
+      - key: QP_URL_VA
+        value: https://quickpay-va.onrender.com
+      - key: QP_URL_PAYOUT
+        value: https://quickpay-payout.onrender.com
+      - key: QP_URL_INVOICING
+        value: https://quickpay-invoicing.onrender.com
+      - key: QP_URL_DISPUTE
+        value: https://quickpay-dispute.onrender.com
+      - key: QP_URL_NOTIFICATION
+        value: https://quickpay-notification.onrender.com
+      - key: QP_URL_ROLE
+        value: https://quickpay-role.onrender.com
+      - key: QP_URL_AUDIT
+        value: https://quickpay-audit.onrender.com
+      - key: QP_CHECKOUT_URL
+        value: https://quickpay-pay.onrender.com
+      - key: QP_MERCHANT_WEB_URL
+        value: https://quickpay-app.onrender.com
+      - key: QP_CORS_ORIGINS
+        value: https://quickpay-app.onrender.com,https://quickpay-pay.onrender.com
+
+services:
+  - type: web
+    name: quickpay-gateway
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/api-gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: gateway
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-auth
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/auth-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: auth
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-identity
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/identity-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: identity
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-payment
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/payment-gateway-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: payment
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-settlement
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/settlement-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: settlement
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-va
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/virtual-account-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: va
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-payout
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/payout-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: payout
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-invoicing
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/invoicing-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: invoicing
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-dispute
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/dispute-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: dispute
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-notification
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/notification-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: notification
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-role
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/role-access-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: role
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-audit
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/audit-reporting-service/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: quickpay-shared
+      - key: QP_DB_SCHEMA
+        value: audit
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quickpay-db
+          property: connectionString
+  - type: web
+    name: quickpay-app
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE
+        value: https://quickpay-gateway.onrender.com
+      - key: VITE_CHECKOUT_URL
+        value: https://quickpay-pay.onrender.com
+      - key: VITE_PORTAL
+        value: all
+      - key: NODE_VERSION
+        value: "20.19.5"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+  - type: web
+    name: quickpay-pay
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE
+        value: https://quickpay-gateway.onrender.com
+      - key: VITE_CHECKOUT_URL
+        value: https://quickpay-pay.onrender.com
+      - key: VITE_PORTAL
+        value: checkout
+      - key: NODE_VERSION
+        value: "20.19.5"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
