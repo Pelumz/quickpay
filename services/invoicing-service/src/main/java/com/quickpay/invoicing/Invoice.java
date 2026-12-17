@@ -22,7 +22,6 @@ public class Invoice {
     private String customerId;
     private String customerEmail;
     private String customerName;
-    @Lob
     @Column(columnDefinition = "text")
     private String itemsJson;
     private long subtotal;

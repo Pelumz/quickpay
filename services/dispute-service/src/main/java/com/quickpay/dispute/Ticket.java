@@ -21,7 +21,6 @@ public class Ticket {
     private String createdBy;
     private String category;
     private String subject;
-    @Lob
     @Column(columnDefinition = "text")
     private String thread;
     private String status;

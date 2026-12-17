@@ -17,7 +17,6 @@ public class Evidence {
     private String disputeRef;
     private String fileName;
     private String contentType;
-    @Lob
     @Column(columnDefinition = "text")
     private String dataUrl;
     private String uploadedBy;

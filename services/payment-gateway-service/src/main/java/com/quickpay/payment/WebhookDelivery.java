@@ -18,7 +18,6 @@ public class WebhookDelivery {
     private String reference;
     private String event;
     private String url;
-    @Lob
     @Column(columnDefinition = "text")
     private String payload;
     private String signature;

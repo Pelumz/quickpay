@@ -16,7 +16,6 @@ public class OutboxEvent {
     private String topic;
     private String type;
     private String source;
-    @Lob
     @Column(columnDefinition = "text")
     private String payload;
     private String status;
